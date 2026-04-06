@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Armónico Planetario · GEA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;600&family=Crimson+Pro:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #07091c;
+  --bg2:       #0d1030;
+  --bg3:       #111540;
+  --gold:      #c9a84c;
+  --gold-dim:  rgba(201,168,76,0.15);
+  --gold-line: rgba(201,168,76,0.25);
+  --silver:    #b8c4d8;
+  --silver-dim:rgba(184,196,216,0.08);
+  --text:      #d4cfc4;
+  --text-dim:  #7a7585;
+  --rose:      #c07070;
+  --green:     #6abf8a;
+  --ink:       #f0ead8;
+}
+
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Crimson Pro',Georgia,serif;
+  font-size:17px;
+  line-height:1.75;
+  min-height:100vh;
+}
+
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background-image:
+    radial-gradient(1px 1px at 8% 12%,rgba(255,255,255,.5) 0%,transparent 100%),
+    radial-gradient(1px 1px at 22% 5%,rgba(255,255,255,.3) 0%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 41% 19%,rgba(255,255,255,.4) 0%,transparent 100%),
+    radial-gradient(1px 1px at 63% 8%,rgba(255,255,255,.35) 0%,transparent 100%),
+    radial-gradient(1px 1px at 79% 15%,rgba(255,255,255,.4) 0%,transparent 100%),
+    radial-gradient(1px 1px at 92% 6%,rgba(255,255,255,.3) 0%,transparent 100%),
+    radial-gradient(1px 1px at 15% 35%,rgba(255,255,255,.25) 0%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 55% 42%,rgba(255,255,255,.4) 0%,transparent 100%),
+    radial-gradient(1px 1px at 84% 38%,rgba(255,255,255,.3) 0%,transparent 100%),
+    radial-gradient(1px 1px at 31% 68%,rgba(255,255,255,.35) 0%,transparent 100%),
+    radial-gradient(1px 1px at 71% 72%,rgba(255,255,255,.25) 0%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 47% 85%,rgba(255,255,255,.4) 0%,transparent 100%),
+    radial-gradient(1px 1px at 88% 90%,rgba(255,255,255,.3) 0%,transparent 100%);
+  pointer-events:none;z-index:0;
+}
+
+.wrap{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:0 32px 100px}
+@media(max-width:600px){.wrap{padding:0 18px 80px}body{font-size:15px}}
+
+/* ── HEADER ── */
+header{
+  text-align:center;
+  padding:64px 0 52px;
+  border-bottom:1px solid var(--gold-line);
+  margin-bottom:52px;
+}
+
+.orbit{
+  width:80px;height:80px;
+  border:1px solid var(--gold-line);
+  border-radius:50%;
+  margin:0 auto 28px;
+  position:relative;
+  animation:spin 24s linear infinite;
+}
+.orbit::after{
+  content:'☉';
+  position:absolute;
+  font-size:22px;color:var(--gold);
+  top:50%;left:50%;
+  transform:translate(-50%,-50%) rotate(0deg);
+  animation:counter 24s linear infinite;
+}
+.orbit-dot{
+  position:absolute;
+  width:5px;height:5px;
+  background:var(--gold);border-radius:50%;
+  top:-2.5px;left:50%;margin-left:-2.5px;
+  box-shadow:0 0 5px var(--gold);
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes counter{to{transform:translate(-50%,-50%) rotate(-360deg)}}
+
+.eyebrow{
+  font-family:'Cinzel',serif;
+  font-size:9px;letter-spacing:.35em;
+  color:var(--gold);text-transform:uppercase;
+  margin-bottom:14px;opacity:.8;
+}
+
+h1{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(1.8rem,4.5vw,2.9rem);
+  font-weight:300;color:var(--ink);
+  line-height:1.1;margin-bottom:12px;
+}
+h1 em{font-style:italic;color:var(--gold)}
+
+.sub{
+  font-style:italic;font-size:.98rem;
+  color:var(--silver);opacity:.75;
+  max-width:520px;margin:0 auto;
+}
+
+/* ── INPUT ── */
+.input-section{margin-bottom:48px}
+
+.section-label{
+  font-family:'Cinzel',serif;
+  font-size:9px;letter-spacing:.3em;
+  color:var(--gold);text-transform:uppercase;
+  display:flex;align-items:center;gap:14px;
+  margin-bottom:22px;opacity:.85;
+}
+.section-label::after{
+  content:'';flex:1;height:1px;
+  background:linear-gradient(to right,var(--gold-line),transparent);
+}
+
+.formato-hint{
+  background:var(--silver-dim);
+  border:1px solid var(--gold-line);
+  border-left:3px solid var(--gold);
+  padding:16px 20px;
+  margin-bottom:18px;
+  font-size:.85rem;color:var(--silver);
+  line-height:1.9;
+}
+.formato-hint strong{color:var(--gold);font-weight:400}
+.formato-hint code{
+  font-family:monospace;
+  background:rgba(201,168,76,.1);
+  padding:1px 6px;color:var(--ink);
+  font-size:.82rem;
+}
+
+.input-row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+  margin-bottom:14px;
+}
+@media(max-width:560px){.input-row{grid-template-columns:1fr}}
+
+.field{display:flex;flex-direction:column;gap:7px}
+.field label{
+  font-family:'Cinzel',serif;
+  font-size:8.5px;letter-spacing:.22em;
+  color:var(--gold);text-transform:uppercase;opacity:.8;
+}
+.field input, .field select{
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(184,196,216,.15);
+  border-radius:2px;
+  color:var(--ink);
+  font-family:'Crimson Pro',serif;
+  font-size:1rem;
+  padding:11px 14px;
+  outline:none;
+  transition:border-color .3s;
+  width:100%;
+}
+.field input:focus,.field select:focus{border-color:rgba(201,168,76,.5)}
+.field select option{background:var(--bg2);color:var(--ink)}
+
+.grado-row{
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  gap:12px;
+  margin-bottom:18px;
+}
+@media(max-width:460px){.grado-row{grid-template-columns:1fr 1fr}}
+
+.controles{
+  display:flex;gap:14px;
+  align-items:center;
+  flex-wrap:wrap;
+}
+
+.btn{
+  background:var(--gold);
+  color:var(--bg);
+  border:none;
+  border-radius:2px;
+  font-family:'Cinzel',serif;
+  font-size:11px;letter-spacing:.2em;
+  text-transform:uppercase;
+  padding:12px 28px;
+  cursor:pointer;
+  transition:background .2s,transform .1s;
+  flex-shrink:0;
+}
+.btn:hover{background:transparent;color:var(--gold);border:1px solid var(--gold);padding:11px 27px}
+.btn:active{transform:scale(.98)}
+
+.btn-ejemplo{
+  background:transparent;
+  border:1px solid var(--gold-line);
+  color:var(--gold);
+  font-family:'Cinzel',serif;
+  font-size:10px;letter-spacing:.18em;
+  text-transform:uppercase;
+  padding:11px 20px;
+  cursor:pointer;
+  border-radius:2px;
+  transition:all .2s;
+  flex-shrink:0;
+}
+.btn-ejemplo:hover{background:var(--gold-dim)}
+
+.error{
+  background:rgba(192,112,112,.1);
+  border:1px solid rgba(192,112,112,.3);
+  border-left:3px solid var(--rose);
+  padding:14px 18px;
+  margin-top:14px;
+  font-size:.88rem;color:var(--rose);
+  display:none;
+}
+
+/* ── RESULTS ── */
+#resultados{display:none}
+
+.resultado-section{
+  margin-top:52px;
+  padding-top:42px;
+  border-top:1px solid rgba(184,196,216,.1);
+  animation:fadeUp .6s ease both;
+}
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(14px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* ── ENCABEZADO PLANETA ── */
+.planeta-header{
+  background:linear-gradient(135deg, var(--bg3), var(--bg2));
+  border:1px solid var(--gold-line);
+  border-top:3px solid var(--gold);
+  padding:28px 32px;
+  margin-bottom:36px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+@media(max-width:560px){.planeta-header{padding:20px 18px}}
+
+.ph-nombre{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(1.4rem,4vw,2.2rem);
+  font-weight:300;color:var(--ink);
+}
+.ph-nombre span{color:var(--gold);font-style:italic}
+
+.ph-meta{
+  font-family:'Cinzel',serif;
+  font-size:.72rem;letter-spacing:.18em;
+  color:var(--text-dim);text-transform:uppercase;
+}
+
+.ph-eje{
+  font-style:italic;
+  color:var(--silver);
+  font-size:.95rem;
+  border-top:1px solid var(--gold-line);
+  padding-top:12px;
+  margin-top:4px;
+}
+.ph-eje strong{color:var(--gold);font-style:normal;font-weight:400}
+
+/* ── TABLA ARMÓNICOS ── */
+.tabla-wrap{overflow-x:auto;margin-top:18px}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th{
+  font-family:'Cinzel',serif;
+  font-size:8.5px;letter-spacing:.22em;
+  color:var(--gold);text-align:left;
+  padding:10px 14px;
+  background:rgba(201,168,76,.06);
+  border-bottom:1px solid var(--gold-line);
+  white-space:nowrap;
+}
+td{
+  padding:9px 14px;
+  border-bottom:1px solid rgba(184,196,216,.06);
+  vertical-align:middle;
+}
+tr:hover td{background:rgba(201,168,76,.04)}
+
+.tag-an{
+  font-family:'Cinzel',serif;
+  font-size:.72rem;letter-spacing:.12em;
+  color:var(--gold);
+}
+.tag-signo{font-style:italic;color:var(--silver)}
+.tag-arq{color:var(--text-dim);font-size:.82rem}
+
+/* ── OSCILACIÓN ── */
+.eje-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(180px,1fr));
+  gap:12px;
+  margin-top:18px;
+}
+.eje-card{
+  background:var(--silver-dim);
+  border:1px solid rgba(184,196,216,.1);
+  padding:14px 16px;
+}
+.eje-signo{
+  font-family:'Cinzel',serif;
+  font-size:.72rem;letter-spacing:.15em;
+  color:var(--gold);text-transform:uppercase;
+  margin-bottom:6px;
+}
+.eje-nums{
+  font-size:.85rem;
+  color:var(--silver);
+  line-height:1.6;
+}
+
+/* ── INTERPRETACIONES ── */
+.interp-list{margin-top:18px;display:flex;flex-direction:column;gap:0}
+
+.interp-item{
+  border-top:1px solid rgba(184,196,216,.07);
+  padding:22px 0;
+}
+.interp-item:first-child{border-top:none;padding-top:0}
+
+.interp-header{
+  display:flex;align-items:baseline;gap:14px;
+  margin-bottom:10px;
+  flex-wrap:wrap;
+}
+.interp-an{
+  font-family:'Cinzel',serif;
+  font-size:.8rem;letter-spacing:.18em;
+  color:var(--gold);
+  flex-shrink:0;
+}
+.interp-arq{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.05rem;font-weight:300;
+  color:var(--ink);
+}
+.interp-pos{
+  font-style:italic;
+  color:var(--silver);
+  font-size:.82rem;
+  margin-bottom:6px;
+}
+.interp-asp{
+  font-size:.78rem;
+  color:var(--text-dim);
+  font-family:'Cinzel',serif;
+  letter-spacing:.1em;
+  margin-bottom:10px;
+}
+.interp-texto{
+  color:var(--text);
+  font-size:.93rem;
+  line-height:1.85;
+  border-left:2px solid var(--gold-line);
+  padding-left:16px;
+}
+
+/* ── TOP 3 RESUMEN ── */
+.top3-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+  gap:16px;
+  margin-top:18px;
+}
+.top3-card{
+  background:var(--bg3);
+  border:1px solid var(--gold-line);
+  border-top:3px solid var(--gold);
+  padding:20px 22px;
+}
+.t3-rank{
+  font-family:'Cinzel',serif;
+  font-size:.68rem;letter-spacing:.25em;
+  color:var(--text-dim);text-transform:uppercase;
+  margin-bottom:8px;
+}
+.t3-an{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.5rem;font-weight:300;
+  color:var(--gold);margin-bottom:4px;
+}
+.t3-signo{
+  font-style:italic;color:var(--silver);
+  font-size:.85rem;margin-bottom:10px;
+}
+.t3-arq{
+  font-size:.78rem;color:var(--text-dim);
+  border-top:1px solid rgba(184,196,216,.1);
+  padding-top:10px;margin-top:6px;
+}
+.t3-texto{
+  font-size:.85rem;color:var(--text);
+  line-height:1.75;margin-top:8px;
+}
+
+/* ── FOOTER ── */
+footer{
+  text-align:center;
+  padding:48px 0 0;
+  border-top:1px solid var(--gold-line);
+  margin-top:72px;
+}
+.footer-logo{
+  font-family:'Cinzel',serif;
+  font-size:9px;letter-spacing:.4em;
+  color:var(--gold);text-transform:uppercase;
+  opacity:.6;
+  margin-bottom:8px;
+}
+.footer-sub{
+  font-style:italic;
+  font-size:.82rem;
+  color:var(--text-dim);
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="orbit"><div class="orbit-dot"></div></div>
+    <p class="eyebrow">GEA · Grupo de Estudios Astrológicos</p>
+    <h1>Armónico <em>Planetario</em></h1>
+    <p class="sub">Cómo oscila un planeta único a través de los doce armónicos · Addey / Hamblin</p>
+  </header>
+
+  <div class="input-section">
+    <div class="section-label">Ingresar planeta</div>
+
+    <div class="formato-hint">
+      <strong>Formato:</strong> ingresá el nombre, elegí el signo y escribí grados, minutos y segundos.<br>
+      <strong>Ejemplo Sol:</strong> <code>Sol</code> · <code>Libra</code> · <code>01</code> · <code>43</code> · <code>56</code><br>
+      <strong>Ejemplo Luna:</strong> <code>Luna</code> · <code>Sagitario</code> · <code>26</code> · <code>16</code> · <code>01</code>
+    </div>
+
+    <div class="input-row">
+      <div class="field">
+        <label>Nombre del planeta</label>
+        <input type="text" id="input-nombre" placeholder="Sol, Luna, Marte…" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="field">
+        <label>Signo</label>
+        <select id="input-signo">
+          <option value="">— elegí un signo —</option>
+          <option value="0">Aries</option>
+          <option value="30">Tauro</option>
+          <option value="60">Géminis</option>
+          <option value="90">Cáncer</option>
+          <option value="120">Leo</option>
+          <option value="150">Virgo</option>
+          <option value="180">Libra</option>
+          <option value="210">Escorpio</option>
+          <option value="240">Sagitario</option>
+          <option value="270">Capricornio</option>
+          <option value="300">Acuario</option>
+          <option value="330">Piscis</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grado-row">
+      <div class="field">
+        <label>Grados (0–29)</label>
+        <input type="number" id="input-g" min="0" max="29" placeholder="01">
+      </div>
+      <div class="field">
+        <label>Minutos (0–59)</label>
+        <input type="number" id="input-m" min="0" max="59" placeholder="43">
+      </div>
+      <div class="field">
+        <label>Segundos (0–59)</label>
+        <input type="number" id="input-s" min="0" max="59" placeholder="56">
+      </div>
+    </div>
+
+    <div class="controles">
+      <button class="btn" onclick="calcular()">Calcular armónicos</button>
+      <button class="btn-ejemplo" onclick="cargarEjemplo('sol')">Ejemplo · Sol</button>
+      <button class="btn-ejemplo" onclick="cargarEjemplo('luna')">Ejemplo · Luna</button>
+    </div>
+
+    <div class="error" id="error-msg"></div>
+  </div>
+
+  <div id="resultados">
+
+    <div class="resultado-section" id="sec-planeta"></div>
+
+    <div class="resultado-section">
+      <div class="section-label">Tabla A1 – A12</div>
+      <div class="tabla-wrap">
+        <table>
+          <thead><tr>
+            <th>Armónico</th>
+            <th>Posición</th>
+            <th>Signo</th>
+            <th>Arquetipo</th>
+            <th>Aspecto base</th>
+          </tr></thead>
+          <tbody id="tbody-tabla"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="resultado-section">
+      <div class="section-label">Eje de oscilación</div>
+      <p style="font-style:italic;color:var(--silver);font-size:.9rem;margin-bottom:4px">
+        Qué signos visita el planeta y en qué armónicos se ubica en cada uno.
+      </p>
+      <div class="eje-grid" id="eje-grid"></div>
+    </div>
+
+    <div class="resultado-section">
+      <div class="section-label">Resumen · los 3 armónicos más activos</div>
+      <p style="font-style:italic;color:var(--silver);font-size:.9rem;margin-bottom:4px">
+        Los armónicos donde el planeta cae más cerca del límite de signo — mayor tensión y actividad.
+      </p>
+      <div class="top3-grid" id="top3-grid"></div>
+    </div>
+
+    <div class="resultado-section">
+      <div class="section-label">Interpretaciones por armónico</div>
+      <div class="interp-list" id="interp-list"></div>
+    </div>
+
+  </div>
+
+  <footer>
+    <div class="footer-logo">GEA · Grupo de Estudios Astrológicos</div>
+    <p class="footer-sub">Armónicos según John Addey / David Hamblin</p>
+  </footer>
+
+</div>
+<script>
+// ─────────────────────────────────────────────
+// CONSTANTES
+// ─────────────────────────────────────────────
+
+const GRADOS_A_SIGNO = [
+  [  0, 30, "Aries"],
+  [ 30, 60, "Tauro"],
+  [ 60, 90, "Géminis"],
+  [ 90,120, "Cáncer"],
+  [120,150, "Leo"],
+  [150,180, "Virgo"],
+  [180,210, "Libra"],
+  [210,240, "Escorpio"],
+  [240,270, "Sagitario"],
+  [270,300, "Capricornio"],
+  [300,330, "Acuario"],
+  [330,360, "Piscis"],
+];
+
+const ARQUETIPOS = {
+  1:  "El Ser completo · La carta entera",
+  2:  "La Sombra · La polaridad yo–otro",
+  3:  "El Niño divino · El juego creativo",
+  4:  "El Héroe · La fricción con la materia",
+  5:  "El Sí-mismo creativo · La voluntad",
+  6:  "El Servidor · El ritmo del cuerpo",
+  7:  "Lo Numinoso · El destino irracional",
+  8:  "La Transformación · La crisis fértil",
+  9:  "El Viejo Sabio · La integración",
+  10: "El Senex · La estructura social",
+  11: "El Visionario · Lo colectivo",
+  12: "El Océano · La disolución",
+};
+
+const ASPECTOS = {
+  1:  "conjunción (0°) — posición natal",
+  2:  "oposición (180°)",
+  3:  "trígono (120°) / sextil (60°)",
+  4:  "cuadratura (90°)",
+  5:  "quintil (72°) / biquintil (144°)",
+  6:  "sextil (60°)",
+  7:  "séptil (51°25') / biséptil / triséptil",
+  8:  "semicuadratura (45°)",
+  9:  "nonágono (40°)",
+  10: "decil (36°)",
+  11: "undécil (32°43')",
+  12: "semisextil (30°)",
+};
+
+// Interpretaciones por planeta (normalizado) y armónico
+const INTERP = {
+  sol: {
+    1: "Tu identidad tal como fue recibida: el tema central de vida que el alma eligió encarnar. El Sol natal es la semilla; A1 muestra el campo completo.",
+    2: "El eje de polaridad donde el ego se define por contraste. Tu Sol oscila entre dos signos opuestos: la tensión entre ellos es el motor de tu autoconocimiento. La integración de ese eje es la tarea central.",
+    3: "El Sol en A3 revela cómo tu identidad se expresa con ligereza y juego. La creatividad espontánea, el don de conectar ideas, la chispa que encanta sin esfuerzo.",
+    4: "El Sol bajo la cuadratura: identidad en fricción con la materia. Aquí el ego se forja en el conflicto, en el esfuerzo sostenido. El signo de A4 dice en qué terreno ese forjado ocurre.",
+    5: "La voluntad creativa en su frecuencia más pura. El Sol en A5 habla de la firma personal, del estilo inconfundible, del modo en que tu luz imprime su sello sobre el mundo.",
+    6: "El Sol al servicio: cómo tu identidad se expresa a través del trabajo cotidiano, del cuerpo, del ritmo. El signo de A6 señala el modo en que la vitalidad se integra a la rutina.",
+    7: "El Sol en el séptil: territorio del destino, lo que ocurre sin planificación. Aquí la identidad encuentra su camino irracional, las sincronías, los encuentros que parecen enviados.",
+    8: "El Sol en transformación. A8 revela el punto donde el ego muere y renace. El signo de A8 dice en qué zona de la vida esa crisis es más fértil y regeneradora.",
+    9: "El Sol en A9 toca la integración filosófica: el sentido, la búsqueda de verdad, la identidad que se expande hacia lo universal. El saber que da forma al propósito.",
+    10:"El Sol bajo la estructura social. A10 revela cómo tu identidad se proyecta en el mundo público, en la carrera, en la huella institucional que dejas.",
+    11:"El Sol en lo colectivo: la visión, la utopía, el lugar donde tu identidad sirve a algo más grande. Comunidades, causas, el futuro como horizonte.",
+    12:"El Sol en disolución. A12 señala la zona donde el ego se disuelve voluntariamente — la espiritualidad, el retiro, lo que trasciende la personalidad individual.",
+  },
+  luna: {
+    1: "El cuerpo emocional en su expresión natal: el modo primario de sentir, de necesitar, de ser nutricio. La Luna A1 es el patrón de apego fundacional.",
+    2: "La Luna en polaridad: las necesidades emocionales se definen por contraste. Oscila entre dos signos opuestos; la integración de ese eje determina la madurez emocional.",
+    3: "La Luna en A3 habla de la mente emocional: cómo los sentimientos se vuelven palabras, cómo la memoria afectiva alimenta la curiosidad y la comunicación.",
+    4: "La Luna en A4 profundiza en el origen: la madre arquetípica, el hogar interior, las raíces emocionales más antiguas. El signo de A4 describe la textura de ese suelo.",
+    5: "La Luna creativa: cómo las emociones se expresan con arte, romance, juego. El signo de A5 revela el estilo emocional cuando el alma se permite brillar.",
+    6: "La Luna en el cuerpo: los hábitos emocionales que se expresan somáticamente. Cómo el estado interior afecta la salud, la alimentación, los ritmos cotidianos.",
+    7: "La Luna séptil: el destino emocional, los encuentros que transforman sin que uno los haya buscado. Las relaciones que llegan como revelación.",
+    8: "La Luna en transformación: las emociones que mueren y renacen, los duelos, la intimidad profunda. El signo de A8 dice dónde el alma aprende a soltar.",
+    9: "La Luna en búsqueda de sentido: las emociones que necesitan comprender, que no se conforman con sentir sino que quieren saber por qué sienten.",
+    10:"La Luna en lo público: la necesidad de reconocimiento, la madre proyectada en la carrera. Cómo el mundo emocional se estructura hacia afuera.",
+    11:"La Luna en lo colectivo: la sensibilidad que se sintoniza con el grupo, la empatía hacia lo social, la necesidad de pertenecer a una tribu con visión.",
+    12:"La Luna en disolución: la profunda porosidad emocional, la mística, el mar del inconsciente. La necesidad de soledad y contacto con lo invisible.",
+  },
+  mercurio: {
+    1: "La mente tal como fue configurada: el estilo nativo de pensar, percibir y comunicar. La firma intelectual básica del alma.",
+    2: "Mercurio en polaridad: la mente que aprende a través del diálogo y la contradicción. El signo opuesto al natal completa el modo de razonar.",
+    3: "Mercurio en su armónico propio: aquí la mente está en casa. A3 amplifica la curiosidad, la fluidez verbal, la capacidad de conectar.",
+    4: "La mente bajo esfuerzo: Mercurio en A4 habla del pensamiento que se construye con trabajo, de la concentración necesaria, del aprendizaje a través de la estructura.",
+    5: "La mente creativa: Mercurio en A5 revela el estilo de pensamiento original, el juego intelectual, la capacidad de generar ideas propias.",
+    6: "Mercurio en el ritmo cotidiano: cómo la mente organiza la vida práctica, el detalle, el análisis aplicado al trabajo y al cuerpo.",
+    7: "La mente en el séptil: ideas que llegan de modo inesperado, intuiciones, el pensamiento que trasciende la lógica ordinaria.",
+    8: "Mercurio en transformación: la mente que investiga lo oculto, que no teme el abismo. El signo de A8 señala en qué zona la inteligencia se profundiza por crisis.",
+    9: "La mente filosófica: Mercurio en A9 sintetiza, busca el principio unificador, quiere ver el panorama completo.",
+    10:"Mercurio en lo público: la comunicación profesional, la autoría, el pensamiento que deja huella institucional.",
+    11:"La mente visionaria: Mercurio en A11 piensa en sistemas, en el futuro, en lo que aún no existe pero podría existir.",
+    12:"La mente en disolución: Mercurio en A12 señala el pensamiento intuitivo, simbólico, la comprensión que viene del silencio.",
+  },
+  venus: {
+    1: "El valor y el afecto en estado puro: lo que el alma ama, cómo atrae y qué considera bello. La firma estética y relacional fundamental.",
+    2: "Venus en polaridad: los valores se definen por contraste con el otro. El signo opuesto al natal revela lo que se busca en la relación para completarse.",
+    3: "Venus en A3: el amor que se comunica, que juega, que conecta con ligereza. La belleza de las palabras, la estética de la conversación.",
+    4: "Venus en A4: el amor arraigado en el origen, la belleza del hogar, los valores heredados. Lo que el corazón considera seguro.",
+    5: "Venus creativa: A5 es el armónico del romance y la expresión. Aquí Venus habla de la seducción, del arte, de la forma en que el amor se convierte en obra.",
+    6: "Venus en el servicio: los valores aplicados al trabajo cotidiano, la belleza de lo útil, el amor que se expresa en el cuidado.",
+    7: "Venus en el séptil: el amor que llega como destino, los encuentros que parecen escritos. La atracción que no se elige pero no puede evitarse.",
+    8: "Venus en transformación: el amor que muere y renace, la intimidad que exige vulnerabilidad total. La belleza que emerge del abismo.",
+    9: "Venus filosófica: los valores en búsqueda de sentido, el amor a la sabiduría, la estética del ideal.",
+    10:"Venus en lo público: los valores proyectados en la carrera, la reputación ligada al gusto, el amor al reconocimiento.",
+    11:"Venus colectiva: el amor a la humanidad, los valores del grupo, la belleza de lo que une.",
+    12:"Venus en disolución: el amor incondicional, la compasión sin límites, la belleza de lo invisible.",
+  },
+  marte: {
+    1: "La energía vital en su expresión directa: cómo actúa, lucha, desea y se afirma el alma. La firma del impulso primordial.",
+    2: "Marte en polaridad: la energía que necesita al otro para definirse. La tensión entre acción propia y reacción ante el opuesto.",
+    3: "Marte en A3: la energía que se expresa a través de la palabra, el debate, el movimiento mental. La acción rápida y adaptable.",
+    4: "Marte en A4: el esfuerzo que construye bases. La energía aplicada a fundar, proteger, perseverar. La fuerza que trabaja en silencio.",
+    5: "Marte creativo: A5 revela la energía que se convierte en estilo, en competencia brillante, en la voluntad de dejar marca.",
+    6: "Marte en el cuerpo: la energía que se disciplina, que se aplica al trabajo concreto. La fuerza que se vuelve rutina eficiente.",
+    7: "Marte séptil: la acción guiada por el destino, los impulsos que llevan a lugares inesperados pero necesarios.",
+    8: "Marte en transformación: la energía que enfrenta la crisis sin retroceder. El guerrero que emerge de la destrucción más fuerte.",
+    9: "Marte filosófico: la energía al servicio de la búsqueda, la acción inspirada por el ideal, el impulso hacia lo vasto.",
+    10:"Marte en lo público: la ambición, la energía proyectada en la carrera y el logro social. El impulso de dejar una huella.",
+    11:"Marte colectivo: la energía que activa grupos, que lidera causas, que impulsa el cambio sistémico.",
+    12:"Marte en disolución: la energía que se entrega, que actúa desde la invisibilidad. La fuerza del sacrificio.",
+  },
+  jupiter: {
+    1: "La expansión en estado puro: la fe, la generosidad, el sentido de abundancia. El modo en que el alma crece y bendice.",
+    2: "Júpiter en polaridad: el crecimiento que necesita al otro, la generosidad que se expande en la relación. La fe que se prueba en el contraste.",
+    3: "Júpiter en A3: la expansión a través del conocimiento, la palabra abundante, la mente que siempre quiere más.",
+    4: "Júpiter en A4: el crecimiento con raíces, la fe heredada, la abundancia que proviene del hogar y la memoria.",
+    5: "Júpiter creativo: A5 revela la generosidad que se expresa en la creación, el juego de alto vuelo, la grandiosidad con estilo.",
+    6: "Júpiter en el servicio: la expansión a través del trabajo útil, la fe que sana, la generosidad cotidiana.",
+    7: "Júpiter séptil: la buena fortuna inesperada, las oportunidades que llegan sin buscarlas. La gracia del destino.",
+    8: "Júpiter en transformación: el crecimiento que emerge de la crisis, la fe que se profundiza en el dolor.",
+    9: "Júpiter en su armónico propio: aquí la expansión es total. La sabiduría, el viaje, la búsqueda de sentido en toda su plenitud.",
+    10:"Júpiter en lo público: el éxito social, la autoridad generosa, el crecimiento a través de la estructura institucional.",
+    11:"Júpiter colectivo: la fe en la humanidad, la visión utópica, la expansión a través de redes y comunidades.",
+    12:"Júpiter en disolución: la gracia invisible, la fe sin dogma, la expansión hacia lo trascendente.",
+  },
+  saturno: {
+    1: "La estructura en estado puro: el principio de forma, límite y responsabilidad. El maestro interno que exige madurez.",
+    2: "Saturno en polaridad: la estructura que se define en la relación, el límite que necesita al otro para reconocerse. La responsabilidad compartida.",
+    3: "Saturno en A3: la mente que se disciplina, el pensamiento riguroso, la comunicación cuidadosa. El aprendizaje como obligación.",
+    4: "Saturno en A4: la estructura del origen, la herencia de responsabilidad, el peso del padre o la madre como ley interior.",
+    5: "Saturno creativo: A5 revela la disciplina al servicio del arte, la creatividad que requiere esfuerzo. El estilo que se construye con tiempo.",
+    6: "Saturno en el cuerpo: la disciplina aplicada a la salud y el trabajo. El cuerpo como campo de entrenamiento del alma.",
+    7: "Saturno séptil: los límites que llegan como destino, las restricciones que resultan necesarias. La estructura del karma.",
+    8: "Saturno en transformación: la crisis como maestra, el dolor que enseña. La muerte simbólica que produce madurez real.",
+    9: "Saturno filosófico: la estructura del pensamiento, la fe disciplinada, la búsqueda de sentido a través de la ley y el orden.",
+    10:"Saturno en su armónico propio: la carrera, la autoridad, el legado. Aquí Saturno está en casa y su enseñanza es la más directa.",
+    11:"Saturno colectivo: la responsabilidad hacia el grupo, la estructura que sostiene la comunidad, el compromiso con el futuro.",
+    12:"Saturno en disolución: el límite que se disuelve, la estructura que aprende a rendirse. La lección final del maestro.",
+  },
+  urano: {
+    1: "El impulso de ruptura en estado puro: la originalidad, la libertad, lo que no puede ser domesticado. La chispa de lo inesperado.",
+    2: "Urano en polaridad: la libertad que se define en contraste con el otro. La ruptura que necesita un polo opuesto para revelarse.",
+    3: "Urano en A3: la mente revolucionaria, las ideas disruptivas, la comunicación que despierta. El pensamiento que no puede seguir los carriles.",
+    4: "Urano en A4: la ruptura en los cimientos, la familia que libera o de la que se libera. El origen inusual como punto de partida.",
+    5: "Urano creativo: A5 revela la originalidad radical, el arte que rompe moldes, la voluntad de ser inconfundible.",
+    6: "Urano en el cuerpo: los hábitos que se interrumpen, la salud que requiere libertad. El sistema nervioso como antena.",
+    7: "Urano séptil: las rupturas que llegan como destino, los cambios que nadie planificó pero que resultaron necesarios.",
+    8: "Urano en transformación: la revolución interior, la crisis que libera. La muerte simbólica que produce el ser auténtico.",
+    9: "Urano filosófico: la búsqueda de verdad que rompe paradigmas, el conocimiento que no cabe en ningún sistema.",
+    10:"Urano en lo público: la carrera disruptiva, la autoridad que reforma, el legado de cambio.",
+    11:"Urano en su armónico propio: la visión colectiva en su máxima potencia. La revolución sistémica, la amistad que transforma.",
+    12:"Urano en disolución: la liberación que viene del silencio, la ruptura invisible pero total.",
+  },
+  neptuno: {
+    1: "La sensibilidad trascendente en estado puro: la porosidad, el sueño, la capacidad de fusión con lo que es más grande.",
+    2: "Neptuno en polaridad: la disolución que se define en la relación, la empatía proyectada en el otro. El amor sin límites que necesita contraste.",
+    3: "Neptuno en A3: la mente poética, la comunicación simbólica, el pensamiento que fluye entre lo real y lo imaginado.",
+    4: "Neptuno en A4: el hogar como misterio, los orígenes difusos o idealizados. La memoria del alma más antigua que el nacimiento.",
+    5: "Neptuno creativo: A5 revela la inspiración artística, la imaginación desbordante, la creación que viene del otro lado del velo.",
+    6: "Neptuno en el cuerpo: la sensibilidad somática, la salud que responde a lo sutil. La necesidad de límites claros en la vida cotidiana.",
+    7: "Neptuno séptil: los encuentros que disuelven, las relaciones que llegan como sueño. El destino en su forma más irreal.",
+    8: "Neptuno en transformación: la disolución total del ego, la mística del abismo. La crisis como puerta hacia lo inefable.",
+    9: "Neptuno filosófico: la búsqueda de Dios, el misticismo como camino, la fe que no necesita prueba.",
+    10:"Neptuno en lo público: la carrera en el arte o la sanación, la vocación de servicio invisible. La imagen pública como proyección.",
+    11:"Neptuno colectivo: el sueño compartido, la utopía, la empatía que abraza a toda la humanidad.",
+    12:"Neptuno en su armónico propio: la disolución absoluta, el océano sin orillas. El retiro, la meditación, el contacto directo con lo sagrado.",
+  },
+  pluton: {
+    1: "El poder transformador en estado puro: lo que no puede evitar transformarse, lo que regenera muriendo. La firma de la intensidad.",
+    2: "Plutón en polaridad: el poder que se define en relación al otro, las dinámicas de control y rendición. La transformación en el vínculo.",
+    3: "Plutón en A3: la mente que investiga lo oculto, la comunicación que transforma. Las palabras que no se pueden ignorar.",
+    4: "Plutón en A4: el poder en los cimientos, la familia como campo de transformación. Los secretos que vienen del linaje.",
+    5: "Plutón creativo: A5 revela la creación como acto de poder, el arte que provoca, la voluntad que deja marca imborrable.",
+    6: "Plutón en el cuerpo: la transformación que se manifiesta somáticamente. La salud como campo de regeneración.",
+    7: "Plutón séptil: las transformaciones que llegan como destino, los encuentros que cambian todo para siempre.",
+    8: "Plutón en su armónico propio: aquí la intensidad es máxima. La muerte y el renacimiento en estado puro. La alquimia.",
+    9: "Plutón filosófico: la búsqueda de verdad que no se detiene ante nada, la fe que ha atravesado el infierno.",
+    10:"Plutón en lo público: el poder institucional, la carrera que transforma sistemas. El legado que no puede ignorarse.",
+    11:"Plutón colectivo: la transformación sistémica, el poder al servicio del cambio social. La revolución como destino.",
+    12:"Plutón en disolución: el poder que se entrega, la transformación invisible. La muerte que nadie ve pero todos sienten.",
+  },
+};
+
+const INTERP_GENERICA = {
+  1: "Posición natal: el modo primario de expresión de este planeta.",
+  2: "En A2 este planeta se define por la polaridad: el signo opuesto completa su significado.",
+  3: "En A3 la energía fluye con ligereza y creatividad espontánea.",
+  4: "En A4 la energía trabaja con esfuerzo para construir bases sólidas.",
+  5: "En A5 el planeta expresa su voluntad creativa con estilo propio.",
+  6: "En A6 la energía se disciplina al servicio del ritmo cotidiano.",
+  7: "En A7 el planeta opera en el territorio del destino: lo irracional y lo sincrónico.",
+  8: "En A8 el planeta enfrenta la transformación, la crisis y la regeneración.",
+  9: "En A9 el planeta busca integración filosófica y sentido amplio.",
+  10:"En A10 el planeta se proyecta en la estructura social y la carrera.",
+  11:"En A11 el planeta vibra en lo colectivo y la visión de futuro.",
+  12:"En A12 el planeta se disuelve hacia la trascendencia y lo invisible.",
+};
+
+const OPUESTOS = {
+  "Aries":"Libra","Libra":"Aries",
+  "Tauro":"Escorpio","Escorpio":"Tauro",
+  "Géminis":"Sagitario","Sagitario":"Géminis",
+  "Cáncer":"Capricornio","Capricornio":"Cáncer",
+  "Leo":"Acuario","Acuario":"Leo",
+  "Virgo":"Piscis","Piscis":"Virgo",
+};
+
+const CRUCES = [
+  [new Set(["Aries","Libra","Cáncer","Capricornio"]), "Cruz Cardinal"],
+  [new Set(["Tauro","Escorpio","Leo","Acuario"]),     "Cruz Fija"],
+  [new Set(["Géminis","Sagitario","Virgo","Piscis"]), "Cruz Mutable"],
+];
+const TRIGONOS = [
+  [new Set(["Aries","Leo","Sagitario"]),       "Trígono de Fuego"],
+  [new Set(["Tauro","Virgo","Capricornio"]),   "Trígono de Tierra"],
+  [new Set(["Géminis","Libra","Acuario"]),     "Trígono de Aire"],
+  [new Set(["Cáncer","Escorpio","Piscis"]),    "Trígono de Agua"],
+];
+
+// ─────────────────────────────────────────────
+// HELPERS
+// ─────────────────────────────────────────────
+
+function gradosASigno(theta, segundos = false) {
+  theta = ((theta % 360) + 360) % 360;
+  for (const [ini, fin, nom] of GRADOS_A_SIGNO) {
+    if (theta >= ini && theta < fin) {
+      const enSigno = theta - ini;
+      const g = Math.floor(enSigno);
+      const minDec = (enSigno - g) * 60;
+      const m = Math.floor(minDec);
+      const s = Math.floor((minDec - m) * 60);
+      if (segundos)
+        return `${nom} ${String(g).padStart(2,'0')}°${String(m).padStart(2,'0')}'${String(s).padStart(2,'0')}"`;
+      return `${nom} ${String(g).padStart(2,'0')}°${String(m).padStart(2,'0')}'`;
+    }
+  }
+  return theta.toFixed(3) + '°';
+}
+
+function signoDeTheta(theta) {
+  theta = ((theta % 360) + 360) % 360;
+  for (const [ini, fin, nom] of GRADOS_A_SIGNO) {
+    if (theta >= ini && theta < fin) return nom;
+  }
+  return '?';
+}
+
+function normalizarNombre(nombre) {
+  return nombre.toLowerCase()
+    .replace(/[áàä]/g,'a').replace(/[éèë]/g,'e')
+    .replace(/[íìï]/g,'i').replace(/[óòö]/g,'o')
+    .replace(/[úùü]/g,'u').replace(/ñ/g,'n')
+    .trim();
+}
+
+function getInterp(nombreNorm, n) {
+  const tabla = INTERP[nombreNorm] || INTERP_GENERICA;
+  return tabla[n] || INTERP_GENERICA[n] || '';
+}
+
+function setsIguales(a, b) {
+  if (a.size !== b.size) return false;
+  for (const x of a) if (!b.has(x)) return false;
+  return true;
+}
+
+function detectarEje(signosSet) {
+  const fs = signosSet;
+
+  // Eje binario
+  if (fs.size === 2) {
+    const [s1, s2] = [...fs];
+    if (OPUESTOS[s1] === s2) return `Eje binario ${s1}–${s2} (polaridad pura)`;
+    return `Eje ${s1}–${s2}`;
+  }
+
+  // Cruz exacta
+  for (const [clave, nombre] of CRUCES)
+    if (setsIguales(clave, fs)) return nombre + ' completa';
+
+  // Trígono exacto
+  for (const [clave, nombre] of TRIGONOS)
+    if (setsIguales(clave, fs)) return nombre + ' completo';
+
+  // 3/4 de una cruz
+  for (const [clave, nombre] of CRUCES) {
+    if (fs.size === 3 && [...fs].every(s => clave.has(s))) {
+      const faltante = [...clave].find(s => !fs.has(s));
+      return `${nombre} (3/4; falta ${faltante})`;
+    }
+  }
+
+  // Cruces completas presentes
+  const crucesPres = [];
+  let resto = new Set(fs);
+  for (const [clave, nombre] of CRUCES) {
+    if ([...clave].every(s => fs.has(s))) {
+      crucesPres.push(nombre);
+      for (const s of clave) resto.delete(s);
+    }
+  }
+  if (crucesPres.length) {
+    let desc = crucesPres.join(' + ');
+    if (resto.size) desc += ' + ' + [...resto].sort().join(', ');
+    return desc;
+  }
+
+  // Ejes opuestos
+  const ejes = [];
+  const vistos = new Set();
+  for (const s of [...fs].sort()) {
+    if (!vistos.has(s) && fs.has(OPUESTOS[s])) {
+      ejes.push(`${s}–${OPUESTOS[s]}`);
+      vistos.add(s); vistos.add(OPUESTOS[s]);
+    }
+  }
+  if (ejes.length) {
+    const restantes = [...fs].filter(s => !vistos.has(s)).sort();
+    let desc = 'Ejes: ' + ejes.join(', ');
+    if (restantes.length) desc += ' + ' + restantes.join(', ');
+    return desc;
+  }
+
+  return [...fs].sort().join(', ');
+}
+
+// ─────────────────────────────────────────────
+// CÁLCULO
+// ─────────────────────────────────────────────
+
+function calcularOscilacion(theta) {
+  const resultado = [];
+  for (let n = 1; n <= 12; n++) {
+    const thetaAn = (theta * n) % 360;
+    resultado.push({ n, thetaAn, signo: signoDeTheta(thetaAn) });
+  }
+  return resultado;
+}
+
+function scoreSignificancia(thetaAn) {
+  const enSigno = thetaAn % 30;
+  return Math.min(enSigno, 30 - enSigno); // menor = más cerca del borde
+}
+
+// ─────────────────────────────────────────────
+// RENDER
+// ─────────────────────────────────────────────
+
+function render(nombre, theta) {
+  const norm = normalizarNombre(nombre);
+  const oscilacion = calcularOscilacion(theta);
+  const signosSet = new Set(oscilacion.map(o => o.signo));
+  const ejeDesc = detectarEje(signosSet);
+
+  // ── Encabezado planeta
+  const secPlaneta = document.getElementById('sec-planeta');
+  secPlaneta.innerHTML = `
+    <div class="planeta-header">
+      <div class="ph-nombre">${nombre} <span>· ${gradosASigno(theta, true)}</span></div>
+      <div class="ph-meta">θ = ${theta.toFixed(4)}° · Armónicos A1–A12</div>
+      <div class="ph-eje"><strong>Eje de oscilación:</strong> ${ejeDesc}</div>
+    </div>
+  `;
+
+  // ── Tabla A1–A12
+  const tbody = document.getElementById('tbody-tabla');
+  tbody.innerHTML = '';
+  for (const { n, thetaAn, signo } of oscilacion) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="tag-an">A${n}</td>
+      <td style="font-style:italic;color:var(--silver)">${gradosASigno(thetaAn)}</td>
+      <td class="tag-signo">${signo}</td>
+      <td class="tag-arq">${ARQUETIPOS[n] || ''}</td>
+      <td style="color:var(--text-dim);font-size:.8rem">${ASPECTOS[n] || ''}</td>
+    `;
+    tbody.appendChild(tr);
+  }
+
+  // ── Eje de oscilación por signo
+  const ejeGrid = document.getElementById('eje-grid');
+  ejeGrid.innerHTML = '';
+  const porSigno = {};
+  for (const { n, signo } of oscilacion) {
+    if (!porSigno[signo]) porSigno[signo] = [];
+    porSigno[signo].push(n);
+  }
+  for (const [signo, armonicos] of Object.entries(porSigno).sort()) {
+    const card = document.createElement('div');
+    card.className = 'eje-card';
+    card.innerHTML = `
+      <div class="eje-signo">${signo}</div>
+      <div class="eje-nums">${armonicos.map(n => `A${n}`).join(' · ')}</div>
+    `;
+    ejeGrid.appendChild(card);
+  }
+
+  // ── Top 3
+  const top3 = [...oscilacion]
+    .map(o => ({ ...o, score: scoreSignificancia(o.thetaAn) }))
+    .sort((a,b) => a.score - b.score)
+    .slice(0, 3);
+
+  const top3Grid = document.getElementById('top3-grid');
+  top3Grid.innerHTML = '';
+  const rangos = ['Primero', 'Segundo', 'Tercero'];
+  top3.forEach(({ n, thetaAn, signo }, i) => {
+    const interp = getInterp(norm, n);
+    const primera = interp.split('.')[0] + '.';
+    const card = document.createElement('div');
+    card.className = 'top3-card';
+    card.innerHTML = `
+      <div class="t3-rank">${rangos[i]}</div>
+      <div class="t3-an">A${n}</div>
+      <div class="t3-signo">${gradosASigno(thetaAn)} · ${signo}</div>
+      <div class="t3-arq">${ARQUETIPOS[n] || ''}</div>
+      <div class="t3-texto">${primera}</div>
+    `;
+    top3Grid.appendChild(card);
+  });
+
+  // ── Interpretaciones
+  const interpList = document.getElementById('interp-list');
+  interpList.innerHTML = '';
+  for (const { n, thetaAn, signo } of oscilacion) {
+    const interp = getInterp(norm, n);
+    const item = document.createElement('div');
+    item.className = 'interp-item';
+    item.innerHTML = `
+      <div class="interp-header">
+        <span class="interp-an">A${n}</span>
+        <span class="interp-arq">${ARQUETIPOS[n] || ''}</span>
+      </div>
+      <div class="interp-pos">${gradosASigno(thetaAn, true)} · ${signo}</div>
+      <div class="interp-asp">${ASPECTOS[n] || ''}</div>
+      <div class="interp-texto">${interp}</div>
+    `;
+    interpList.appendChild(item);
+  }
+
+  // ── Mostrar y hacer scroll
+  document.getElementById('resultados').style.display = 'block';
+  setTimeout(() => {
+    document.getElementById('resultados').scrollIntoView({ behavior: 'smooth' });
+  }, 100);
+}
+
+// ─────────────────────────────────────────────
+// MAIN
+// ─────────────────────────────────────────────
+
+function calcular() {
+  const nombre  = document.getElementById('input-nombre').value.trim();
+  const signoEl = document.getElementById('input-signo');
+  const signoVal= signoEl.value;
+  const g = parseFloat(document.getElementById('input-g').value) || 0;
+  const m = parseFloat(document.getElementById('input-m').value) || 0;
+  const s = parseFloat(document.getElementById('input-s').value) || 0;
+  const errorDiv = document.getElementById('error-msg');
+  errorDiv.style.display = 'none';
+
+  if (!nombre) {
+    errorDiv.textContent = 'Escribí el nombre del planeta.';
+    errorDiv.style.display = 'block'; return;
+  }
+  if (signoVal === '') {
+    errorDiv.textContent = 'Elegí un signo.';
+    errorDiv.style.display = 'block'; return;
+  }
+  if (g < 0 || g > 29) {
+    errorDiv.textContent = 'Los grados deben estar entre 0 y 29.';
+    errorDiv.style.display = 'block'; return;
+  }
+
+  const theta = parseFloat(signoVal) + g + m/60 + s/3600;
+  render(nombre, theta);
+}
+
+function cargarEjemplo(tipo) {
+  if (tipo === 'sol') {
+    document.getElementById('input-nombre').value = 'Sol';
+    document.getElementById('input-signo').value  = '180';
+    document.getElementById('input-g').value = '1';
+    document.getElementById('input-m').value = '43';
+    document.getElementById('input-s').value = '56';
+  } else {
+    document.getElementById('input-nombre').value = 'Luna';
+    document.getElementById('input-signo').value  = '240';
+    document.getElementById('input-g').value = '26';
+    document.getElementById('input-m').value = '16';
+    document.getElementById('input-s').value = '01';
+  }
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.ctrlKey) calcular();
+});
+</script>
+</body>
+</html>
